@@ -226,6 +226,10 @@ def analyze(events: list[Event]) -> list[Alert]:
                 ),
             ))
 
+    # Add explainable cross-event correlations without changing existing rules.
+    from socio.advanced import analyze_correlations
+    alerts.extend(analyze_correlations(events))
+
     return sorted(alerts, key=lambda alert: (
         -SEVERITY_RANK[alert.severity], alert.rule_id, alert.alert_id
     ))
