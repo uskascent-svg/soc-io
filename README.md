@@ -1,7 +1,7 @@
 # SOC-IO
 **Security Operations Center — Investigation & Orchestration**
 
-SOC-IO is an experimental, offline-first security-event triage toolkit for learning and authorized lab validation. It reads normalized JSONL events, applies transparent deterministic rules, optionally collects recent local Sysmon events on Windows, persists local analysis runs to SQLite, and includes a small synthetic rule-regression evaluation harness.
+SOC-IO is an experimental, offline-first security-event triage toolkit for learning and authorized lab validation. It reads normalized JSONL events, applies transparent deterministic rules and cross-event authentication correlations, optionally collects recent local Sysmon events on Windows, persists local analysis runs to SQLite, and includes a small synthetic rule-regression evaluation harness.
 
 > **Safety status:** experimental prototype, not a production SIEM/SOC. Rule matches are investigation leads—not proof of compromise. The synthetic evaluation fixture is only a regression baseline and does not establish real-world detection accuracy.
 
@@ -43,7 +43,7 @@ See [Windows/Sysmon guide](docs/WINDOWS_SYSMON_COLLECTION.md). Collection remain
 
 \`--db PATH\` stores analysis-run metadata, event and alert JSON, and a local audit record in SQLite using a versioned schema and transaction. It is a single-user local feature, not a multi-user server or a security boundary. Protect the database as sensitive telemetry; see [persistence guide](docs/PERSISTENCE.md). Audit rows are protected against ordinary updates/deletes by SQLite triggers, not against a local administrator replacing the file.
 
-## Detection baseline
+## Expanded correlation rules\n\nThe detection engine now includes two additional explainable authentication correlations: possible password spraying across distinct accounts (SOCIO-AUTH-002) and a successful login following repeated failures (SOCIO-AUTH-003). These are deterministic heuristics with positive and negative regression tests. ATT&CK references are contextual mappings, not proof of technique execution. See [rule catalog](docs/RULE_CATALOG.md).\n\nNo ML model, representative anomaly baseline, broad source connector suite, multi-user API, or production-grade shared backend is currently implemented. Those capabilities remain planned and must be evaluated before being advertised as available.\n\n## Free dashboard deployment\n\nA GitHub Actions workflow can publish the static analyst dashboard through GitHub Pages. The public page is a local-in-browser report viewer: selected reports are not uploaded, and the Python engine plus SQLite database remain local. This avoids paid services and avoids presenting an ephemeral free backend as durable storage. See [free deployment guide](docs/FREE_DEPLOYMENT.md).\n\n## Detection baseline
 
 Run \`PYTHONPATH=src python -m socio.evaluation examples/evaluation_baseline.json\` for a reproducible rule-case regression report. The fixture is tiny and synthetic; its metrics are not representative performance estimates and must not be marketed as accuracy.
 
